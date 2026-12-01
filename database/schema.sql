@@ -5,7 +5,7 @@ CREATE DATABASE IF NOT EXISTS brukerstotte
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE USER IF NOT EXISTS 'brukerstotte_app'@'localhost'
-  IDENTIFIED BY 'change_this_password';
+  IDENTIFIED BY 'admin123';
 
 GRANT SELECT, INSERT, UPDATE ON brukerstotte.* TO 'brukerstotte_app'@'localhost';
 FLUSH PRIVILEGES;
