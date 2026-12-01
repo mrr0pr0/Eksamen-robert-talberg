@@ -10,11 +10,18 @@ for (const name of required) {
   }
 }
 
+const dbPort = Number(process.env.DB_PORT);
+const port = Number(process.env.PORT);
+
+if (!Number.isInteger(dbPort) || !Number.isInteger(port)) {
+  throw new Error('DB_PORT og PORT må være hele tall');
+}
+
 export const env = {
   dbHost: process.env.DB_HOST,
-  dbPort: Number(process.env.DB_PORT),
+  dbPort,
   dbName: process.env.DB_NAME,
   dbUser: process.env.DB_USER,
   dbPassword: process.env.DB_PASSWORD,
-  port: Number(process.env.PORT),
+  port,
 };

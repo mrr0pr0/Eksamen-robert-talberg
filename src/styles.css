@@ -31,52 +31,6 @@ button:disabled {
   min-height: 100vh;
 }
 
-.sidebar {
-  width: 180px;
-  flex: 0 0 180px;
-  padding: 20px 12px;
-  background: #e7f2eb;
-  border-right: 1px solid #d3e4d8;
-}
-
-.brand {
-  margin: 0 8px 16px;
-  font-weight: 700;
-  color: #146c43;
-}
-
-.filters {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.filter {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  border: 0;
-  border-radius: 8px;
-  padding: 8px 10px;
-  background: transparent;
-  text-align: left;
-}
-
-.filter.active,
-.filter:hover {
-  background: #ffffff;
-}
-
-.count {
-  min-width: 1.5rem;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: #d7ebdf;
-  font-size: 0.85rem;
-  text-align: center;
-}
-
 .main {
   flex: 1;
   padding: 24px;
@@ -107,10 +61,7 @@ textarea {
   background: #fff;
 }
 
-.tools input { width: 240px; }
-
 .primary,
-.danger,
 .action,
 .form-actions button {
   border: 1px solid #c9d5ce;
@@ -122,12 +73,6 @@ textarea {
 .primary {
   border-color: #146c43;
   background: #146c43;
-  color: #fff;
-}
-
-.danger {
-  border-color: #b42318;
-  background: #b42318;
   color: #fff;
 }
 
@@ -160,8 +105,6 @@ th { font-size: 0.85rem; color: #526159; }
 .actions { white-space: nowrap; }
 .action { margin-right: 4px; padding: 4px 8px; }
 
-.row-escalated { box-shadow: inset 4px 0 0 #b42318; }
-
 .pill {
   display: inline-block;
   padding: 2px 8px;
@@ -170,8 +113,6 @@ th { font-size: 0.85rem; color: #526159; }
 }
 
 .pill-open { background: #e5f6ec; color: #146c43; }
-.pill-pending { background: #fff4d6; color: #8a5a00; }
-.pill-escalated { background: #fdeceb; color: #b42318; }
 .pill-closed { background: #eef1f3; color: #667085; }
 
 .card {
@@ -197,8 +138,5 @@ th { font-size: 0.85rem; color: #526159; }
 
 @media (max-width: 800px) {
   .layout { flex-direction: column; }
-  .sidebar { width: auto; flex-basis: auto; }
-  .filters { flex-direction: row; flex-wrap: wrap; }
   .topbar, .tools { flex-direction: column; align-items: stretch; }
-  .tools input { width: auto; }
 }

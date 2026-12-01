@@ -15,10 +15,6 @@ export function getTickets() {
   return request('/api/tickets');
 }
 
-export function getTicketById(id) {
-  return request(`/api/tickets/${id}`);
-}
-
 export function createTicket(ticketData) {
   return request('/api/tickets', {
     method: 'POST',
@@ -37,8 +33,4 @@ export function updateTicket(id, ticketData) {
 
 export function closeTicket(id) {
   return request(`/api/tickets/${id}/close`, { method: 'PUT' });
-}
-
-export function escalateTicket(id) {
-  return request(`/api/tickets/${id}/escalate`, { method: 'PUT' });
 }

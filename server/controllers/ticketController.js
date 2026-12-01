@@ -1,16 +1,10 @@
 import * as ticketRepository from '../repositories/ticketRepository.js';
 
-const priorities = ['Low', 'Normal', 'High'];
-const statuses = ['Open', 'Pending', 'Escalated', 'Closed'];
+const statuses = ['Open', 'Closed'];
 
 function readId(req) {
   const id = Number(req.params.id);
-
-  if (!Number.isInteger(id) || id < 1) {
-    return null;
-  }
-
-  return id;
+  return Number.isInteger(id) && id > 0 ? id : null;
 }
 
 function cleanText(value) {
@@ -22,25 +16,23 @@ function isValidEmail(email) {
   return at > 0 && at < email.length - 1 && !email.includes(' ');
 }
 
-function validateTicket(data, requireStatus) {
-  if (!data.subject) return 'Emne er obligatorisk';
-  if (!data.description) return 'Beskrivelse er obligatorisk';
-  if (!data.customer_name) return 'Kundenavn er obligatorisk';
-  if (!isValidEmail(data.customer_email)) return 'Ugyldig e-postadresse';
-  if (!priorities.includes(data.priority)) return 'Ugyldig prioritet';
-  if (requireStatus && !statuses.includes(data.status)) return 'Ugyldig status';
-  return '';
-}
-
-function readTicket(body, requireStatus) {
+function readTicket(body) {
   return {
     subject: cleanText(body.subject),
     description: cleanText(body.description),
     customer_name: cleanText(body.customer_name),
     customer_email: cleanText(body.customer_email),
-    priority: cleanText(body.priority) || 'Normal',
-    status: requireStatus ? cleanText(body.status) : '',
+    status: cleanText(body.status) || 'Open',
   };
+}
+
+function validateTicket(data) {
+  if (!data.subject) return 'Emne er obligatorisk';
+  if (!data.description) return 'Beskrivelse er obligatorisk';
+  if (!data.customer_name) return 'Kundenavn er obligatorisk';
+  if (!isValidEmail(data.customer_email)) return 'Ugyldig e-postadresse';
+  if (!statuses.includes(data.status)) return 'Ugyldig status';
+  return '';
 }
 
 async function requireTicket(id, res) {
@@ -56,8 +48,7 @@ async function requireTicket(id, res) {
 
 export async function getAllTickets(req, res, next) {
   try {
-    const tickets = await ticketRepository.findAllTickets();
-    res.json(tickets);
+    res.json(await ticketRepository.findAllTickets());
   } catch (error) {
     next(error);
   }
@@ -66,16 +57,13 @@ export async function getAllTickets(req, res, next) {
 export async function getTicketById(req, res, next) {
   try {
     const id = readId(req);
-
     if (!id) {
       res.status(400).json({ error: 'Ugyldig saksnummer' });
       return;
     }
 
     const ticket = await requireTicket(id, res);
-    if (!ticket) return;
-
-    res.json(ticket);
+    if (ticket) res.json(ticket);
   } catch (error) {
     next(error);
   }
@@ -83,8 +71,8 @@ export async function getTicketById(req, res, next) {
 
 export async function createTicket(req, res, next) {
   try {
-    const data = readTicket(req.body, false);
-    const error = validateTicket(data, false);
+    const data = readTicket(req.body);
+    const error = validateTicket(data);
 
     if (error) {
       res.status(400).json({ error });
@@ -92,8 +80,7 @@ export async function createTicket(req, res, next) {
     }
 
     const result = await ticketRepository.createTicket(data);
-    const ticket = await ticketRepository.findTicketById(result.insertId);
-    res.status(201).json(ticket);
+    res.status(201).json(await ticketRepository.findTicketById(result.insertId));
   } catch (error) {
     next(error);
   }
@@ -102,7 +89,6 @@ export async function createTicket(req, res, next) {
 export async function updateTicket(req, res, next) {
   try {
     const id = readId(req);
-
     if (!id) {
       res.status(400).json({ error: 'Ugyldig saksnummer' });
       return;
@@ -111,37 +97,15 @@ export async function updateTicket(req, res, next) {
     const existing = await requireTicket(id, res);
     if (!existing) return;
 
-    const data = readTicket(req.body, true);
-    const error = validateTicket(data, true);
-
+    const data = readTicket(req.body);
+    const error = validateTicket(data);
     if (error) {
       res.status(400).json({ error });
       return;
     }
 
     await ticketRepository.updateTicket(id, data);
-    const ticket = await ticketRepository.findTicketById(id);
-    res.json(ticket);
-  } catch (error) {
-    next(error);
-  }
-}
-
-export async function escalateTicket(req, res, next) {
-  try {
-    const id = readId(req);
-
-    if (!id) {
-      res.status(400).json({ error: 'Ugyldig saksnummer' });
-      return;
-    }
-
-    const existing = await requireTicket(id, res);
-    if (!existing) return;
-
-    await ticketRepository.escalateTicket(id);
-    const ticket = await ticketRepository.findTicketById(id);
-    res.json(ticket);
+    res.json(await ticketRepository.findTicketById(id));
   } catch (error) {
     next(error);
   }
@@ -150,7 +114,6 @@ export async function escalateTicket(req, res, next) {
 export async function closeTicket(req, res, next) {
   try {
     const id = readId(req);
-
     if (!id) {
       res.status(400).json({ error: 'Ugyldig saksnummer' });
       return;
@@ -160,8 +123,7 @@ export async function closeTicket(req, res, next) {
     if (!existing) return;
 
     await ticketRepository.closeTicket(id);
-    const ticket = await ticketRepository.findTicketById(id);
-    res.json(ticket);
+    res.json(await ticketRepository.findTicketById(id));
   } catch (error) {
     next(error);
   }

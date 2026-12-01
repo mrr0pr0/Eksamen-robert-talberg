@@ -20,6 +20,45 @@ mysql -u root -p < database/schema.sql
 
 Bytt passordet i `.env` før du bruker systemet på serveren. Appen skal ikke bruke root. Skjemaet legger ikke inn eksempeldata; sakene hentes alltid fra MySQL.
 
+## Installasjon på Ubuntu Server
+
+Kommandoene under kjøres på `GB-P-WEB01`:
+
+```bash
+sudo apt update
+sudo apt install -y nginx mysql-server nodejs npm
+npm install
+mysql -u root -p < database/schema.sql
+cp .env.example .env
+nano .env
+```
+
+I `.env` må `DB_PASSWORD` være passordet til `brukerstotte_app`. Test backend lokalt på serveren:
+
+```bash
+npm run build
+npm run server
+```
+
+Test API-et i et annet terminalvindu:
+
+```bash
+curl http://127.0.0.1:3000/api/tickets
+```
+
+Når testen virker, stopp backend med `Ctrl+C`, kopier frontend-filen og aktiver Nginx:
+
+```bash
+sudo mkdir -p /var/www/brukerstotte
+sudo cp -r dist/. /var/www/brukerstotte/
+sudo cp nginx/brukerstotte.conf /etc/nginx/sites-available/brukerstotte.conf
+sudo ln -sf /etc/nginx/sites-available/brukerstotte.conf /etc/nginx/sites-enabled/brukerstotte.conf
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+Start backend igjen med `npm run server`. I en større produksjonsløsning bør backend kjøres som en systemd-tjeneste, men denne kommandoen er nok for å demonstrere oppgaven.
+
 ## Miljøvariabler
 
 ```bash
@@ -57,7 +96,6 @@ Nginx-filen ligger i `nginx/brukerstotte.conf`. Kopier `dist` til `/var/www/bruk
 | GET | `/api/tickets/:id` | Én sak, eller 404 |
 | POST | `/api/tickets` | Ny sak, status 201 |
 | PUT | `/api/tickets/:id` | Oppdatert sak |
-| PUT | `/api/tickets/:id/escalate` | Prioritet `High`, status `Escalated`, `escalated_at` satt |
 | PUT | `/api/tickets/:id/close` | Status `Closed` og `closed_at` satt |
 
 Feil svar er JSON: `{ "error": "norsk melding" }`.
@@ -82,8 +120,8 @@ Nettleseren snakker aldri direkte med databasen. SQL ligger bare i repository-fi
 
 ## Slik viser du løsningen på eksamen
 
-1. Vis sakslisten med data som allerede ligger i MySQL, filter og søk.
+1. Vis sakslisten med data som allerede ligger i MySQL.
 2. Opprett en sak og se at den kommer i listen som åpen.
-3. Eskaler saken. Prioritet blir `High`, status blir `Escalated`, og raden får rød markering.
-4. Avslutt saken og kontroller at den havner under Avsluttede.
-5. I MySQL: `SELECT id, priority, status, escalated_at, closed_at FROM brukerstotte.tickets;`
+3. Rediger saken og kontroller at endringen lagres.
+4. Avslutt saken og kontroller at status blir `Closed`.
+5. I MySQL: `SELECT id, subject, status, closed_at FROM brukerstotte.tickets;`

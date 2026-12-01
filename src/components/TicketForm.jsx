@@ -1,13 +1,5 @@
-const priorities = [
-  { value: 'Low', label: 'Lav' },
-  { value: 'Normal', label: 'Normal' },
-  { value: 'High', label: 'Høy' },
-];
-
 const statuses = [
   { value: 'Open', label: 'Åpen' },
-  { value: 'Pending', label: 'Ventende' },
-  { value: 'Escalated', label: 'Eskalert' },
   { value: 'Closed', label: 'Avsluttet' },
 ];
 
@@ -61,16 +53,6 @@ export function createTicketForm(ticket, onSubmit, onCancel) {
   const customerEmail = textInput('customer_email', ticket?.customer_email || '');
   customerEmail.type = 'email';
 
-  const priority = document.createElement('select');
-  priority.name = 'priority';
-  for (const item of priorities) {
-    const option = document.createElement('option');
-    option.value = item.value;
-    option.textContent = item.label;
-    option.selected = (ticket?.priority || 'Normal') === item.value;
-    priority.append(option);
-  }
-
   const buttons = document.createElement('div');
   buttons.className = 'form-actions';
 
@@ -91,8 +73,7 @@ export function createTicketForm(ticket, onSubmit, onCancel) {
     labeledField('Emne', subject),
     labeledField('Beskrivelse', description),
     labeledField('Kundenavn', customerName),
-    labeledField('Kunde-e-post', customerEmail),
-    labeledField('Prioritet', priority)
+    labeledField('Kunde-e-post', customerEmail)
   );
 
   if (isEdit) {
@@ -119,7 +100,6 @@ export function createTicketForm(ticket, onSubmit, onCancel) {
       description: String(formData.get('description') || '').trim(),
       customer_name: String(formData.get('customer_name') || '').trim(),
       customer_email: String(formData.get('customer_email') || '').trim(),
-      priority: String(formData.get('priority') || 'Normal'),
     };
 
     if (isEdit) {

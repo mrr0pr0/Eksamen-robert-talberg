@@ -1,15 +1,13 @@
 import { formatDate } from '../utils/formatDate.js';
-import { priorityText, statusText } from '../utils/statusText.js';
+import { statusText } from '../utils/statusText.js';
 
-function actionButton(label, onClick, disabled) {
+function actionButton(label, onClick, disabled = false) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'action';
   button.textContent = label;
   button.disabled = disabled;
-  if (!disabled) {
-    button.addEventListener('click', onClick);
-  }
+  if (!disabled) button.addEventListener('click', onClick);
   return button;
 }
 
@@ -26,35 +24,17 @@ export function createTicketTable(tickets, handlers) {
   }
 
   const table = document.createElement('table');
-  const head = document.createElement('thead');
-  const headRow = document.createElement('tr');
-
-  for (const label of ['ID', 'Emne', 'Kunde', 'E-post', 'Prioritet', 'Status', 'Opprettet', 'Handlinger']) {
-    const cell = document.createElement('th');
-    cell.textContent = label;
-    headRow.append(cell);
-  }
-
-  head.append(headRow);
-  table.append(head);
+  table.innerHTML = `
+    <thead><tr>
+      <th>ID</th><th>Emne</th><th>Kunde</th><th>E-post</th>
+      <th>Status</th><th>Opprettet</th><th>Handlinger</th>
+    </tr></thead>`;
 
   const body = document.createElement('tbody');
-
   for (const ticket of tickets) {
     const row = document.createElement('tr');
-    if (ticket.status === 'Escalated') {
-      row.className = 'row-escalated';
-    }
 
-    const values = [
-      ticket.id,
-      ticket.subject,
-      ticket.customer_name,
-      ticket.customer_email,
-      priorityText(ticket.priority),
-    ];
-
-    for (const value of values) {
+    for (const value of [ticket.id, ticket.subject, ticket.customer_name, ticket.customer_email]) {
       const cell = document.createElement('td');
       cell.textContent = String(value ?? '');
       row.append(cell);
@@ -73,14 +53,9 @@ export function createTicketTable(tickets, handlers) {
 
     const actions = document.createElement('td');
     actions.className = 'actions';
-    const closed = ticket.status === 'Closed';
-    const escalated = ticket.status === 'Escalated';
-
     actions.append(
-      actionButton('Vis', () => handlers.onView(ticket.id)),
       actionButton('Rediger', () => handlers.onEdit(ticket.id)),
-      actionButton('Avslutt sak', () => handlers.onClose(ticket.id), closed),
-      actionButton('Eskaler sak', () => handlers.onEscalate(ticket.id), closed || escalated)
+      actionButton('Avslutt sak', () => handlers.onClose(ticket.id), ticket.status === 'Closed')
     );
     row.append(actions);
     body.append(row);
