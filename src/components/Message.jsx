@@ -1,10 +1,5 @@
-export function showMessage(container, text, type) {
-  container.replaceChildren();
+export function Message({ text, type }) {
+  if (!text) return null;
 
-  if (!text) return;
-
-  const banner = document.createElement('p');
-  banner.className = `message message-${type}`;
-  banner.textContent = text;
-  container.append(banner);
+  return <p className={`message message-${type}`} role="alert">{text}</p>;
 }

@@ -4,7 +4,7 @@ Enkelt saksystem for ansatte i brukerstøtten. Nettleseren kaller Express, og Ex
 
 ## Teknologi
 
-- Vite og vanlig JavaScript
+- Vite, React og JavaScript
 - Express
 - mysql2
 - MySQL, database `brukerstotte` på `127.0.0.1`

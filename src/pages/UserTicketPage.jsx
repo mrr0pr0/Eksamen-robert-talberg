@@ -1,40 +1,32 @@
+import { useState } from 'react';
 import { createTicket } from '../api/ticketApi.js';
-import { showMessage } from '../components/Message.jsx';
-import { createTicketForm } from '../components/TicketForm.jsx';
+import { Message } from '../components/Message.jsx';
+import { TicketForm } from '../components/TicketForm.jsx';
 
-export function mountUserTicketPage(root) {
-  function render(messageText = '', messageType = '') {
-    const main = document.createElement('main');
-    main.className = 'main user-page';
+export function UserTicketPage() {
+  const [message, setMessage] = useState(null);
+  const [formKey, setFormKey] = useState(0);
 
-    const heading = document.createElement('h1');
-    heading.textContent = 'Meld inn en sak';
-
-    const topbar = document.createElement('div');
-    topbar.className = 'topbar';
-
-    const loginLink = document.createElement('a');
-    loginLink.className = 'secondary-link';
-    loginLink.href = '/admin';
-    loginLink.textContent = 'Admin-innlogging';
-    topbar.append(heading, loginLink);
-
-    const message = document.createElement('div');
-    message.className = 'message-slot';
-    if (messageText) showMessage(message, messageText, messageType);
-
-    const form = createTicketForm(null, async (data) => {
-      try {
-        await createTicket(data);
-        render('Saken ble registrert.', 'success');
-      } catch (error) {
-        render(error.message || 'Noe gikk galt. Prøv igjen.', 'error');
-      }
-    }, () => {});
-
-    main.append(topbar, message, form);
-    root.replaceChildren(main);
+  async function handleSubmit(data) {
+    try {
+      await createTicket(data);
+      setMessage({ text: 'Saken ble registrert.', type: 'success' });
+      setFormKey((key) => key + 1);
+    } catch (error) {
+      setMessage({ text: error.message || 'Noe gikk galt. Prøv igjen.', type: 'error' });
+    }
   }
 
-  render();
+  return (
+    <main className="main user-page">
+      <div className="topbar">
+        <h1>Meld inn en sak</h1>
+        <a className="secondary-link" href="/admin">Admin-innlogging</a>
+      </div>
+      <div className="message-slot">
+        {message && <Message text={message.text} type={message.type} />}
+      </div>
+      <TicketForm key={formKey} ticket={null} onSubmit={handleSubmit} />
+    </main>
+  );
 }

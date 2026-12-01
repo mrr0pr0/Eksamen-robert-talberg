@@ -1,43 +1,36 @@
+import { useState } from 'react';
 import { loginAdmin } from '../api/ticketApi.js';
 
-export function mountAdminLoginPage(root, onLogin) {
-  const form = document.createElement('form');
-  form.className = 'card login-card';
+export function AdminLoginPage({ onLogin }) {
+  const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const title = document.createElement('h1');
-  title.textContent = 'Admin-innlogging';
-
-  const message = document.createElement('p');
-  message.className = 'form-error';
-
-  const label = document.createElement('label');
-  const labelText = document.createElement('span');
-  labelText.textContent = 'Admin-passord';
-
-  const password = document.createElement('input');
-  password.type = 'password';
-  password.required = true;
-  label.append(labelText, password);
-
-  const button = document.createElement('button');
-  button.type = 'submit';
-  button.className = 'primary';
-  button.textContent = 'Logg inn';
-
-  form.append(title, message, label, button);
-  form.addEventListener('submit', async (event) => {
+  async function handleSubmit(event) {
     event.preventDefault();
-    message.textContent = '';
-    button.disabled = true;
+    setError('');
+    setIsSubmitting(true);
 
+    const formData = new FormData(event.currentTarget);
     try {
-      await loginAdmin(password.value);
+      await loginAdmin(String(formData.get('password') || ''));
       onLogin();
-    } catch (error) {
-      message.textContent = error.message;
-      button.disabled = false;
+    } catch (loginError) {
+      setError(loginError.message);
+      setIsSubmitting(false);
     }
-  });
+  }
 
-  root.replaceChildren(form);
+  return (
+    <form className="card login-card" onSubmit={handleSubmit}>
+      <h1>Admin-innlogging</h1>
+      <p className="form-error" role="alert">{error}</p>
+      <label>
+        <span>Admin-passord</span>
+        <input name="password" type="password" required />
+      </label>
+      <button className="primary" type="submit" disabled={isSubmitting}>
+        Logg inn
+      </button>
+    </form>
+  );
 }

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 const statuses = [
   { value: 'Open', label: 'Åpen' },
   { value: 'Closed', label: 'Avsluttet' },
@@ -17,84 +19,14 @@ function validate(data, isEdit) {
   return '';
 }
 
-function labeledField(labelText, control) {
-  const label = document.createElement('label');
-  const text = document.createElement('span');
-  text.textContent = labelText;
-  label.append(text, control);
-  return label;
-}
-
-function textInput(name, value) {
-  const input = document.createElement('input');
-  input.name = name;
-  input.value = value;
-  return input;
-}
-
-export function createTicketForm(ticket, onSubmit, onCancel) {
+export function TicketForm({ ticket, onSubmit, onCancel }) {
+  const [error, setError] = useState('');
   const isEdit = Boolean(ticket);
-  const form = document.createElement('form');
-  form.className = 'card';
-  form.noValidate = true;
 
-  const title = document.createElement('h2');
-  title.textContent = isEdit ? 'Rediger sak' : 'Ny sak';
-
-  const error = document.createElement('p');
-  error.className = 'form-error';
-
-  const subject = textInput('subject', ticket?.subject || '');
-  const description = document.createElement('textarea');
-  description.name = 'description';
-  description.rows = 5;
-  description.value = ticket?.description || '';
-  const customerName = textInput('customer_name', ticket?.customer_name || '');
-  const customerEmail = textInput('customer_email', ticket?.customer_email || '');
-  customerEmail.type = 'email';
-
-  const buttons = document.createElement('div');
-  buttons.className = 'form-actions';
-
-  const save = document.createElement('button');
-  save.type = 'submit';
-  save.className = 'primary';
-  save.textContent = 'Lagre';
-
-  const cancel = document.createElement('button');
-  cancel.type = 'button';
-  cancel.textContent = 'Avbryt';
-  cancel.addEventListener('click', onCancel);
-  buttons.append(save, cancel);
-
-  form.append(
-    title,
-    error,
-    labeledField('Emne', subject),
-    labeledField('Beskrivelse', description),
-    labeledField('Kundenavn', customerName),
-    labeledField('Kunde-e-post', customerEmail)
-  );
-
-  if (isEdit) {
-    const status = document.createElement('select');
-    status.name = 'status';
-    for (const item of statuses) {
-      const option = document.createElement('option');
-      option.value = item.value;
-      option.textContent = item.label;
-      option.selected = ticket.status === item.value;
-      status.append(option);
-    }
-    form.append(labeledField('Status', status));
-  }
-
-  form.append(buttons);
-
-  form.addEventListener('submit', (event) => {
+  function handleSubmit(event) {
     event.preventDefault();
 
-    const formData = new FormData(form);
+    const formData = new FormData(event.currentTarget);
     const data = {
       subject: String(formData.get('subject') || '').trim(),
       description: String(formData.get('description') || '').trim(),
@@ -107,11 +39,60 @@ export function createTicketForm(ticket, onSubmit, onCancel) {
     }
 
     const message = validate(data, isEdit);
-    error.textContent = message;
-    if (message) return;
+    setError(message);
+    if (!message) onSubmit(data);
+  }
 
-    onSubmit(data);
-  });
+  return (
+    <form className="card" noValidate onSubmit={handleSubmit}>
+      <h2>{isEdit ? 'Rediger sak' : 'Ny sak'}</h2>
+      <p className="form-error" role="alert">{error}</p>
 
-  return form;
+      <label>
+        <span>Emne</span>
+        <input name="subject" defaultValue={ticket?.subject || ''} />
+      </label>
+
+      <label>
+        <span>Beskrivelse</span>
+        <textarea name="description" rows="5" defaultValue={ticket?.description || ''} />
+      </label>
+
+      <label>
+        <span>Kundenavn</span>
+        <input name="customer_name" defaultValue={ticket?.customer_name || ''} />
+      </label>
+
+      <label>
+        <span>Kunde-e-post</span>
+        <input
+          name="customer_email"
+          type="email"
+          defaultValue={ticket?.customer_email || ''}
+        />
+      </label>
+
+      {isEdit && (
+        <label>
+          <span>Status</span>
+          <select name="status" defaultValue={ticket.status}>
+            {statuses.map((status) => (
+              <option key={status.value} value={status.value}>
+                {status.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      <div className="form-actions">
+        <button className="primary" type="submit">Lagre</button>
+        {onCancel && (
+          <button type="button" onClick={onCancel}>
+            Avbryt
+          </button>
+        )}
+      </div>
+    </form>
+  );
 }

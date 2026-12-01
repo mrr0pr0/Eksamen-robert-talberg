@@ -1,29 +1,33 @@
+import { useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { getAdminSession } from './api/ticketApi.js';
-import { mountAdminLoginPage } from './pages/AdminLoginPage.jsx';
-import { mountTicketsPage } from './pages/TicketsPage.jsx';
-import { mountUserTicketPage } from './pages/UserTicketPage.jsx';
+import { AdminLoginPage } from './pages/AdminLoginPage.jsx';
+import { TicketsPage } from './pages/TicketsPage.jsx';
+import { UserTicketPage } from './pages/UserTicketPage.jsx';
 
-const root = document.querySelector('#app');
+function App() {
+  const [adminLoggedIn, setAdminLoggedIn] = useState(null);
 
-async function startApp() {
+  useEffect(() => {
+    if (window.location.pathname !== '/admin') return;
+
+    getAdminSession()
+      .then((session) => setAdminLoggedIn(session.loggedIn))
+      .catch(() => setAdminLoggedIn(false));
+  }, []);
+
   if (window.location.pathname !== '/admin') {
-    mountUserTicketPage(root);
-    return;
+    return <UserTicketPage />;
   }
 
-  try {
-    const session = await getAdminSession();
-
-    if (session.loggedIn) {
-      mountTicketsPage(root);
-      return;
-    }
-  } catch {
-    // Hvis serveren ikke svarer, vises innloggingen likevel.
+  if (adminLoggedIn === null) {
+    return null;
   }
 
-  mountAdminLoginPage(root, () => mountTicketsPage(root));
+  return adminLoggedIn
+    ? <TicketsPage />
+    : <AdminLoginPage onLogin={() => setAdminLoggedIn(true)} />;
 }
 
-startApp();
+createRoot(document.querySelector('#app')).render(<App />);
