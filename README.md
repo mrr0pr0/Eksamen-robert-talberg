@@ -1,16 +1,89 @@
-# React + Vite
+# GrønnBank brukerstøtte
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Enkelt saksystem for ansatte i brukerstøtten. Nettleseren kaller Express, og Express leser og lagrer saker i MySQL.
 
-Currently, two official plugins are available:
+## Teknologi
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Vite og vanlig JavaScript
+- Express
+- mysql2
+- MySQL, database `brukerstotte` på `127.0.0.1`
+- Nginx i produksjon på `GB-P-WEB01` (`192.168.20.10`)
 
-## React Compiler
+## Opprett database
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Kjør skjemaet som MySQL-root på serveren. Det lager databasen, tabellen `tickets`, app-brukeren `brukerstotte_app` og noen eksempelsaker.
 
-## Expanding the Oxlint configuration
+```bash
+mysql -u root -p < database/schema.sql
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Bytt passordet i `database/schema.sql` og i `.env` før du bruker systemet på serveren. Appen skal ikke bruke root.
+
+## Miljøvariabler
+
+```bash
+cp .env.example .env
+```
+
+`.env` leses bare av backend. Legg aldri databasepassord i frontend eller i variabler som starter med `VITE_`.
+
+## Utvikling
+
+```bash
+npm install
+npm run server
+npm run dev
+```
+
+Åpne http://localhost:5173. Vite sender `/api` videre til Express på port 3000.
+
+## Produksjon på GB-P-WEB01
+
+```bash
+npm run build
+sudo mkdir -p /var/www/brukerstotte
+sudo cp -r dist/. /var/www/brukerstotte/
+NODE_ENV=production node server/server.js
+```
+
+Nginx-filen ligger i `nginx/brukerstotte.conf`. Kopier `dist` til `/var/www/brukerstotte`, legg konfigurasjonen i `sites-enabled`, og kjør `sudo nginx -t && sudo systemctl reload nginx`. Node lytter på port 3000 på samme maskin. MySQL blir på `127.0.0.1`.
+
+## API
+
+| Metode | Sti | Svar |
+| --- | --- | --- |
+| GET | `/api/tickets` | Liste med saker |
+| GET | `/api/tickets/:id` | Én sak, eller 404 |
+| POST | `/api/tickets` | Ny sak, status 201 |
+| PUT | `/api/tickets/:id` | Oppdatert sak |
+| PUT | `/api/tickets/:id/escalate` | Prioritet `High`, status `Escalated`, `escalated_at` satt |
+| PUT | `/api/tickets/:id/close` | Status `Closed` og `closed_at` satt |
+
+Feil svar er JSON: `{ "error": "norsk melding" }`.
+
+## Dataflyt
+
+```text
+Browser
+  ↓
+src/api/ticketApi.js
+  ↓ HTTP /api/tickets
+server/routes/ticketRoutes.js
+  ↓
+server/controllers/ticketController.js
+  ↓
+server/repositories/ticketRepository.js
+  ↓
+MySQL på GB-P-WEB01
+```
+
+Nettleseren snakker aldri direkte med databasen. SQL ligger bare i repository-filen.
+
+## Slik viser du løsningen på eksamen
+
+1. Vis sakslisten med eksempeldata, filter og søk.
+2. Opprett en sak og se at den kommer i listen som åpen.
+3. Eskaler saken. Prioritet blir `High`, status blir `Escalated`, og raden får rød markering.
+4. Avslutt saken og kontroller at den havner under Avsluttede.
+5. I MySQL: `SELECT id, priority, status, escalated_at, closed_at FROM brukerstotte.tickets;`
