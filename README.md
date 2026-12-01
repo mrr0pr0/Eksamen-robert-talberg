@@ -18,7 +18,7 @@ Kjør skjemaet som MySQL-root på serveren. Det lager databasen, tabellen `ticke
 mysql -u root -p < database/schema.sql
 ```
 
-Bytt passordet i `database/schema.sql` og i `.env` før du bruker systemet på serveren. Appen skal ikke bruke root.
+Bytt passordet i `.env` før du bruker systemet på serveren. Appen skal ikke bruke root. Skjemaet legger ikke inn eksempeldata; sakene hentes alltid fra MySQL.
 
 ## Miljøvariabler
 
@@ -82,7 +82,7 @@ Nettleseren snakker aldri direkte med databasen. SQL ligger bare i repository-fi
 
 ## Slik viser du løsningen på eksamen
 
-1. Vis sakslisten med eksempeldata, filter og søk.
+1. Vis sakslisten med data som allerede ligger i MySQL, filter og søk.
 2. Opprett en sak og se at den kommer i listen som åpen.
 3. Eskaler saken. Prioritet blir `High`, status blir `Escalated`, og raden får rød markering.
 4. Avslutt saken og kontroller at den havner under Avsluttede.

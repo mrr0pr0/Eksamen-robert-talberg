@@ -103,7 +103,7 @@ server/
   server.js               # Express app setup
 
 database/
-  schema.sql              # database + table + seed rows
+  schema.sql              # database + table
 
 public/                   # (Vite default, keep)
 
@@ -172,9 +172,9 @@ CREATE TABLE IF NOT EXISTS tickets (
 );
 ```
 
-Add 4–6 seed rows (INSERT statements) covering all four statuses so the UI shows data immediately — useful during the exam demo. Note in a comment: the app user is separate from root on purpose (least privilege).
+Do not add seed rows or fallback data. The UI must show the rows that already exist in MySQL. Note in a comment: the app user is separate from root on purpose (least privilege).
 
-**Test:** `mysql -u root -p < database/schema.sql`, then `SELECT * FROM brukerstotte.tickets;` shows seed rows.
+**Test:** `mysql -u root -p < database/schema.sql`, then `SELECT * FROM brukerstotte.tickets;` shows the rows stored in MySQL (or an empty list when none have been created).
 
 ### Step 2 — Environment config (`.env.example`, `server/config/env.js`)
 
@@ -351,7 +351,7 @@ Short README, Norwegian headings OK, covering:
 5. Produksjon på GB-P-WEB01: `npm run build`, copy `dist` → `/var/www/brukerstotte`, `node server/server.js` (or a one-line systemd note — keep it minimal), nginx config from `nginx/brukerstotte.conf`.
 6. API table (6 routes from step 6).
 7. Data flow diagram (copy §3).
-8. How to demo in the exam: seed data, escalate flow, close flow.
+8. How to demo in the exam: existing database rows, create flow, escalate flow, close flow.
 
 ---
 

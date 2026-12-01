@@ -5,11 +5,11 @@ import {
   closeTicket,
   updateTicket,
 } from '../api/ticketApi.js';
-import { showMessage } from '../components/Message.js';
-import { createSidebar } from '../components/Sidebar.js';
-import { createTicketDetails } from '../components/TicketDetails.js';
-import { createTicketForm } from '../components/TicketForm.js';
-import { createTicketTable } from '../components/TicketTable.js';
+import { showMessage } from '../components/Message.jsx';
+import { createSidebar } from '../components/Sidebar.jsx';
+import { createTicketDetails } from '../components/TicketDetails.jsx';
+import { createTicketForm } from '../components/TicketForm.jsx';
+import { createTicketTable } from '../components/TicketTable.jsx';
 
 export function mountTicketsPage(root) {
   const state = {
