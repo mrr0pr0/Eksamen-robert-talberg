@@ -76,6 +76,16 @@ textarea {
   color: #fff;
 }
 
+.secondary-link {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 1px solid #c9d5ce;
+  border-radius: 8px;
+  color: #1c2420;
+  background: #fff;
+  text-decoration: none;
+}
+
 .message {
   margin: 0 0 12px;
   padding: 10px 12px;
@@ -121,6 +131,15 @@ th { font-size: 0.85rem; color: #526159; }
   border-radius: 12px;
   background: #fff;
   border: 1px solid #e4ece7;
+}
+
+.login-card {
+  margin: 80px auto;
+}
+
+.user-page {
+  max-width: 680px;
+  margin: 0 auto;
 }
 
 .card label,

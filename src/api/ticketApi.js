@@ -11,6 +11,18 @@ async function request(url, options) {
   return data;
 }
 
+export function getAdminSession() {
+  return request('/api/auth/me');
+}
+
+export function loginAdmin(password) {
+  return request('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  });
+}
+
 export function getTickets() {
   return request('/api/tickets');
 }

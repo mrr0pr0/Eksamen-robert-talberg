@@ -2,7 +2,15 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const required = ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'PORT'];
+const required = [
+  'DB_HOST',
+  'DB_PORT',
+  'DB_NAME',
+  'DB_USER',
+  'DB_PASSWORD',
+  'PORT',
+  'ADMIN_PASSWORD',
+];
 
 for (const name of required) {
   if (!process.env[name]) {
@@ -23,5 +31,6 @@ export const env = {
   dbName: process.env.DB_NAME,
   dbUser: process.env.DB_USER,
   dbPassword: process.env.DB_PASSWORD,
+  adminPassword: process.env.ADMIN_PASSWORD,
   port,
 };

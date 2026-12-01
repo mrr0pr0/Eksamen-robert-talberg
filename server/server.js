@@ -2,10 +2,12 @@ import express from 'express';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import ticketRoutes from './routes/ticketRoutes.js';
+import authRoutes from './routes/authRoutes.js';
 
 const app = express();
 
 app.use(express.json());
+app.use('/api/auth', authRoutes);
 app.use('/api/tickets', ticketRoutes);
 
 // I produksjon viser Express de ferdigbygde filene fra Vite.
