@@ -1,0 +1,170 @@
+---
+description: Rules for the GrønnBank support ticket system
+alwaysApply: true
+---
+
+# GrønnBank Support Ticket System
+
+Build a simple, modular and exam-friendly support ticket system.
+
+## Required technology
+
+- Vite
+- Plain JavaScript
+- HTML and CSS
+- Node.js with Express
+- MySQL using mysql2
+- Nginx in production
+- Ubuntu Server
+
+Do not use React, Vue, TypeScript, an ORM or a large framework.
+
+The web server, Node.js backend and MySQL database run on the same server:
+
+- Server: `GB-P-WEB01`
+- IP address: `192.168.20.10`
+- Database: `brukerstotte`
+- MySQL host: `127.0.0.1`
+
+## Required modular structure
+
+Use separate modules. Do not put the whole application in one file.
+
+```text
+src/
+  api/ticketApi.js
+  components/Sidebar.js
+  components/TicketTable.js
+  components/TicketForm.js
+  components/TicketDetails.js
+  components/Message.js
+  pages/TicketsPage.js
+  utils/formatDate.js
+  utils/statusText.js
+  main.js
+  styles.css
+
+server/
+  config/env.js
+  database/db.js
+  repositories/ticketRepository.js
+  controllers/ticketController.js
+  routes/ticketRoutes.js
+  middleware/errorHandler.js
+  server.js
+
+database/schema.sql
+```
+
+Keep modules small. Each function should have one clear responsibility.
+
+## Required functionality
+
+Support employees must be able to:
+
+- View a list of tickets.
+- Create a ticket.
+- View one ticket.
+- Edit a ticket.
+- Close a ticket.
+- Escalate a ticket.
+
+Escalating a ticket changes its priority to `High`, changes its status to `Escalated`, stores the escalation time and clearly displays the result.
+
+Do not add login, roles, email notifications, file uploads, chat, customer portals or advanced dashboards.
+
+## Frontend rules
+
+All HTTP requests must be in `src/api/ticketApi.js`.
+
+The frontend must never connect directly to MySQL. It must call the Express API using `/api/...` routes.
+
+Use normal JavaScript modules and DOM methods. Keep the interface simple, with:
+
+- A small left sidebar.
+- Filters for All, Open, Pending, Escalated and Closed.
+- Ticket counts.
+- Search field.
+- New ticket button.
+- Ticket table.
+- View, Edit, Close and Escalate actions.
+
+Use Norwegian text in the interface and simple Norwegian code comments when they help explain the solution during the exam.
+
+## Backend rules
+
+Define routes in `server/routes/ticketRoutes.js`:
+
+```text
+GET    /api/tickets
+GET    /api/tickets/:id
+POST   /api/tickets
+PUT    /api/tickets/:id
+PUT    /api/tickets/:id/escalate
+PUT    /api/tickets/:id/close
+```
+
+Use this responsibility split:
+
+- Routes define URL paths.
+- Controllers validate requests and return responses.
+- Repositories contain SQL queries.
+- `database/db.js` contains the MySQL connection pool.
+- `server.js` configures Express and starts the server.
+
+Use `async` and `await`, clear HTTP status codes and simple error messages.
+
+Use parameterized SQL queries. Never concatenate user input into SQL.
+
+## Database rules
+
+Use a `tickets` table with:
+
+```text
+id
+subject
+description
+customer_name
+customer_email
+priority
+status
+created_at
+updated_at
+escalated_at
+closed_at
+```
+
+Use a separate database user for the application. Never use the MySQL root user in the application.
+
+Keep credentials in backend environment variables. Never expose database credentials through frontend or `VITE_` variables.
+
+## Nginx rules
+
+Nginx should serve the built Vite frontend and forward `/api` requests to the Node.js backend on the same Ubuntu server.
+
+Do not move MySQL to another server.
+
+## Working method
+
+Before changing code:
+
+1. Inspect the existing project.
+2. Check existing files, database tables and routes.
+3. Explain what files need to change.
+4. Preserve working code when possible.
+
+Make changes in small steps:
+
+1. Database schema and connection.
+2. Repository functions.
+3. Controller functions.
+4. Ticket route file.
+5. Frontend API module.
+6. Frontend components and page.
+7. CSS layout.
+8. Close and escalate actions.
+9. Nginx and README documentation.
+
+After each major step, explain what changed, which files changed and how to test it.
+
+The code must remain simple enough for a student to understand, modify and explain in an exam.
