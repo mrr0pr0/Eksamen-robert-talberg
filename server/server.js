@@ -1,13 +1,18 @@
 import express from 'express';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { requireKnownRole } from './middleware/ipRole.js';
+import meRoutes from './routes/meRoutes.js';
 import ticketRoutes from './routes/ticketRoutes.js';
-import authRoutes from './routes/authRoutes.js';
 
 const app = express();
 
 app.use(express.json());
-app.use('/api/auth', authRoutes);
+
+// Alle /api-ruter kontrolleres mot klientens IP-rolle først.
+app.use('/api', requireKnownRole);
+
+app.use('/api/me', meRoutes);
 app.use('/api/tickets', ticketRoutes);
 
 // I produksjon viser Express de ferdigbygde filene fra Vite.

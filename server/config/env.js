@@ -9,7 +9,6 @@ const required = [
   'DB_USER',
   'DB_PASSWORD',
   'PORT',
-  'ADMIN_PASSWORD',
 ];
 
 for (const name of required) {
@@ -31,6 +30,5 @@ export const env = {
   dbName: process.env.DB_NAME,
   dbUser: process.env.DB_USER,
   dbPassword: process.env.DB_PASSWORD,
-  adminPassword: process.env.ADMIN_PASSWORD,
   port,
 };

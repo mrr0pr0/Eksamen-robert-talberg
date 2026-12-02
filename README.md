@@ -43,8 +43,10 @@ npm run server
 Test API-et i et annet terminalvindu:
 
 ```bash
-curl http://127.0.0.1:3000/api/tickets
+curl -H "X-Real-IP: 192.168.20.10" http://127.0.0.1:3000/api/tickets
 ```
+
+Headeren simulerer en klient i admin-subnettet, slik Nginx sender den i produksjon.
 
 Når testen virker, stopp backend med `Ctrl+C`, kopier frontend-filen og aktiver Nginx:
 
@@ -75,7 +77,7 @@ npm run server
 npm run dev
 ```
 
-Åpne http://localhost:5173. Vite sender `/api` videre til Express på port 3000.
+Åpne http://localhost:5173. Vite sender `/api` videre til Express på port 3000. I utvikling setter Vite også `X-Real-IP` fra `DEV_CLIENT_IP` i `.env`, slik at rollen kan testes i nettleseren (standard `192.168.10.10` = user).
 
 ## Produksjon på GB-P-WEB01
 
@@ -88,15 +90,26 @@ NODE_ENV=production node server/server.js
 
 Nginx-filen ligger i `nginx/brukerstotte.conf`. Kopier `dist` til `/var/www/brukerstotte`, legg konfigurasjonen i `sites-enabled`, og kjør `sudo nginx -t && sudo systemctl reload nginx`. Node lytter på port 3000 på samme maskin. MySQL blir på `127.0.0.1`.
 
+## Brukerroller (IP-basert)
+
+Rollen bestemmes av klientens IP-adresse, og kontrolleres bare i backend:
+
+- `192.168.20.0/24` får rollen `admin` (alle funksjoner)
+- `192.168.10.0/24` får rollen `user` (kan registrere saker)
+- andre IP-adresser får HTTP 403 på API-et
+
+Nginx sender klientens IP i `X-Real-IP` til backend. Backend stoler bare på headeren når requesten kommer fra den lokale Nginx (127.0.0.1); ellers brukes socket-adressen, så IP-en kan ikke forfises.
+
 ## API
 
-| Metode | Sti | Svar |
-| --- | --- | --- |
-| GET | `/api/tickets` | Liste med saker |
-| GET | `/api/tickets/:id` | Én sak, eller 404 |
-| POST | `/api/tickets` | Ny sak, status 201 |
-| PUT | `/api/tickets/:id` | Oppdatert sak |
-| PUT | `/api/tickets/:id/close` | Status `Closed` og `closed_at` satt |
+| Metode | Sti | Rolle | Svar |
+| --- | --- | --- | --- |
+| GET | `/api/me` | begge | Klientens rolle |
+| GET | `/api/tickets` | admin | Liste med saker |
+| GET | `/api/tickets/:id` | admin | Én sak, eller 404 |
+| POST | `/api/tickets` | begge | Ny sak, status 201 |
+| PUT | `/api/tickets/:id` | admin | Oppdatert sak |
+| PUT | `/api/tickets/:id/close` | admin | Status `Closed` og `closed_at` satt |
 
 Feil svar er JSON: `{ "error": "norsk melding" }`.
 
@@ -120,8 +133,9 @@ Nettleseren snakker aldri direkte med databasen. SQL ligger bare i repository-fi
 
 ## Slik viser du løsningen på eksamen
 
-1. Vis sakslisten med data som allerede ligger i MySQL.
+1. Vis sakslisten med data som allerede ligger i MySQL (fra `192.168.20.0/24`).
 2. Opprett en sak og se at den kommer i listen som åpen.
 3. Rediger saken og kontroller at endringen lagres.
 4. Avslutt saken og kontroller at status blir `Closed`.
 5. I MySQL: `SELECT id, subject, status, closed_at FROM brukerstotte.tickets;`
+6. Vis at en klient fra `192.168.10.0/24` bare kan registrere saker, og at andre IP-er får 403.

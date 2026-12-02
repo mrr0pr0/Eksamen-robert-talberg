@@ -21,7 +21,7 @@ export function UserTicketPage() {
     <main className="main user-page">
       <div className="topbar">
         <h1>Meld inn en sak</h1>
-        <a className="secondary-link" href="/admin">Admin-innlogging</a>
+        <a className="secondary-link" href="/admin">Admin</a>
       </div>
       <div className="message-slot">
         {message && <Message text={message.text} type={message.type} />}
