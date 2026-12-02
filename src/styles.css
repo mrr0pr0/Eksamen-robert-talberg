@@ -19,6 +19,10 @@ textarea {
 
 button {
   cursor: pointer;
+  border: 1px solid #c9d5ce;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: #fff;
 }
 
 button:disabled {
@@ -58,15 +62,6 @@ textarea {
   padding: 8px 10px;
   border: 1px solid #c9d5ce;
   border-radius: 8px;
-  background: #fff;
-}
-
-.primary,
-.action,
-.form-actions button {
-  border: 1px solid #c9d5ce;
-  border-radius: 8px;
-  padding: 8px 12px;
   background: #fff;
 }
 
