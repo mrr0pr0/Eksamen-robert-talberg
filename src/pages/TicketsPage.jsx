@@ -5,21 +5,26 @@ import { TicketForm } from '../components/TicketForm.jsx';
 import { TicketTable } from '../components/TicketTable.jsx';
 
 export function TicketsPage() {
+  // Lagrer sakene og hvilken visning administratoren bruker.
   const [tickets, setTickets] = useState([]);
   const [viewMode, setViewMode] = useState('list');
+  // Lagrer valgt sak og meldinger som vises på siden.
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [message, setMessage] = useState(null);
 
+  // Henter sakene fra backend og legger dem i sidens tilstand.
   async function loadTickets() {
     setTickets(await getTickets());
   }
 
+  // Henter sakslisten første gang adminsiden åpnes.
   useEffect(() => {
     loadTickets().catch((error) => {
       setMessage({ text: error.message || 'Noe gikk galt. Prøv igjen.', type: 'error' });
     });
   }, []);
 
+  // Utfører en handling, oppdaterer listen og viser resultatet.
   async function runAction(work, successText) {
     try {
       await work();
@@ -32,12 +37,14 @@ export function TicketsPage() {
     }
   }
 
+  // Spør om bekreftelse før saken avsluttes.
   function handleClose(id) {
     if (window.confirm('Er du sikker på at du vil avslutte denne saken?')) {
       runAction(() => closeTicket(id), 'Saken ble avsluttet.');
     }
   }
 
+  // Oppretter en ny sak eller lagrer endringer på valgt sak.
   async function handleSave(data) {
     const editing = selectedTicket;
     await runAction(
@@ -46,6 +53,7 @@ export function TicketsPage() {
     );
   }
 
+  // Bytter til skjemaet og velger hvilken sak som skal redigeres.
   function showForm(ticket = null) {
     setSelectedTicket(ticket);
     setViewMode('form');

@@ -1,15 +1,18 @@
 import { useState } from 'react';
 
+// Mulige statuser som administrator kan velge når saken redigeres.
 const statuses = [
   { value: 'Open', label: 'Åpen' },
   { value: 'Closed', label: 'Avsluttet' },
 ];
 
+// Kontrollerer enkelt at e-postadressen har @ og ingen mellomrom.
 function isValidEmail(email) {
   const at = email.indexOf('@');
   return at > 0 && at < email.length - 1 && !email.includes(' ');
 }
 
+// Sjekker at obligatoriske felt og eventuell status er gyldige.
 function validate(data, isEdit) {
   if (!data.subject) return 'Emne er obligatorisk';
   if (!data.description) return 'Beskrivelse er obligatorisk';
@@ -20,12 +23,16 @@ function validate(data, isEdit) {
 }
 
 export function TicketForm({ ticket, onSubmit, onCancel }) {
+  // Lagrer valideringsfeil som vises i skjemaet.
   const [error, setError] = useState('');
+  // Avgjør om skjemaet brukes til å opprette eller redigere en sak.
   const isEdit = Boolean(ticket);
 
+  // Behandler skjemadata når brukeren trykker på lagre.
   function handleSubmit(event) {
     event.preventDefault();
 
+    // Leser feltene fra skjemaet og fjerner mellomrom i starten og slutten.
     const formData = new FormData(event.currentTarget);
     const data = {
       subject: String(formData.get('subject') || '').trim(),
@@ -34,10 +41,12 @@ export function TicketForm({ ticket, onSubmit, onCancel }) {
       customer_email: String(formData.get('customer_email') || '').trim(),
     };
 
+    // Statusfeltet finnes bare når en eksisterende sak redigeres.
     if (isEdit) {
       data.status = String(formData.get('status') || '');
     }
 
+    // Viser feilen, eller sender gyldige data videre til siden.
     const message = validate(data, isEdit);
     setError(message);
     if (!message) onSubmit(data);

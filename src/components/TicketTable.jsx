@@ -2,10 +2,12 @@ import { formatDate } from '../utils/formatDate.js';
 import { statusText } from '../utils/statusText.js';
 
 export function TicketTable({ tickets, onEdit, onClose }) {
+  // Viser en beskjed hvis det ikke finnes saker å vise.
   if (tickets.length === 0) {
     return <p className="empty">Ingen saker funnet.</p>;
   }
 
+  // Lager én rad i tabellen for hver sak.
   return (
     <div className="table-wrap">
       <table>
@@ -28,11 +30,13 @@ export function TicketTable({ tickets, onEdit, onClose }) {
               <td>{ticket.customer_name}</td>
               <td>{ticket.customer_email}</td>
               <td>
+                {/* Viser statusen på norsk og bruker statusen til å velge stil. */}
                 <span className={`pill pill-${ticket.status.toLowerCase()}`}>
                   {statusText(ticket.status)}
                 </span>
               </td>
               <td>{formatDate(ticket.created_at)}</td>
+              {/* Knappene ber siden om å redigere eller avslutte saken. */}
               <td className="actions">
                 <button className="action" type="button" onClick={() => onEdit(ticket.id)}>
                   Rediger
