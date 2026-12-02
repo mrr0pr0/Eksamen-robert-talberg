@@ -58,6 +58,7 @@ export function TicketsPage() {
         <header className="topbar">
           <h1>Saker</h1>
           <div className="tools">
+            <a className="secondary-link" href="/">Tilbake</a>
             {viewMode === 'list' && (
               <button className="primary" type="button" onClick={() => showForm()}>
                 Ny sak

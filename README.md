@@ -33,22 +33,14 @@ cp .env.example .env
 nano .env
 ```
 
-I `.env` må `DB_PASSWORD` være passordet til `brukerstotte_app`. Test backend lokalt på serveren:
+I `.env` må `DB_PASSWORD` være passordet til `brukerstotte_app`. Bygg frontend og start backend på serveren:
 
 ```bash
 npm run build
 npm run server
 ```
 
-Test API-et i et annet terminalvindu:
-
-```bash
-curl -H "X-Real-IP: 192.168.20.10" http://127.0.0.1:3000/api/tickets
-```
-
-Headeren simulerer en klient i admin-subnettet, slik Nginx sender den i produksjon.
-
-Når testen virker, stopp backend med `Ctrl+C`, kopier frontend-filen og aktiver Nginx:
+Stopp backend med `Ctrl+C`, kopier frontend-filen og aktiver Nginx:
 
 ```bash
 sudo mkdir -p /var/www/brukerstotte
@@ -60,6 +52,26 @@ sudo systemctl reload nginx
 ```
 
 Start backend igjen med `npm run server`. I en større produksjonsløsning bør backend kjøres som en systemd-tjeneste, men denne kommandoen er nok for å demonstrere oppgaven.
+
+## Test fra subnettene
+
+Systemet skal testes gjennom Nginx fra de to subnettene:
+
+Fra en maskin i `192.168.10.0/24` (role `user`):
+
+```bash
+curl -i http://192.168.20.10/api/me
+curl -i http://192.168.20.10/api/tickets
+```
+
+Fra en maskin i `192.168.20.0/24` (role `admin`):
+
+```bash
+curl -i http://192.168.20.10/api/me
+curl -i http://192.168.20.10/api/tickets
+```
+
+Første kommando viser rollen. Den andre viser sakslisten for `admin` og 403 for `user`.
 
 ## Miljøvariabler
 
@@ -77,7 +89,7 @@ npm run server
 npm run dev
 ```
 
-Åpne http://localhost:5173. Vite sender `/api` videre til Express på port 3000. I utvikling setter Vite også `X-Real-IP` fra `DEV_CLIENT_IP` i `.env`, slik at rollen kan testes i nettleseren (standard `192.168.10.10` = user).
+Åpne http://localhost:5173. Vite sender `/api` videre til Express på port 3000.
 
 ## Produksjon på GB-P-WEB01
 
