@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS tickets (
   description     TEXT NOT NULL,
   customer_name   VARCHAR(100) NOT NULL,
   customer_email  VARCHAR(150) NOT NULL,
+  priority        ENUM('Low', 'Medium', 'High') NOT NULL DEFAULT 'Medium',
   status          ENUM('Open', 'Closed') NOT NULL DEFAULT 'Open',
   created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

@@ -3,11 +3,20 @@ import { pool } from '../database/db.js';
 // Feltene som hentes når en sak leses fra databasen.
 const ticketColumns = `
   id, subject, description, customer_name, customer_email,
-  status, created_at, updated_at, closed_at
+  priority, status, created_at, updated_at, closed_at
 `;
 
-// Henter alle saker, sortert med den nyeste først.
-export async function findAllTickets() {
+// Henter alle saker, eller bare én prioritet når filteret er satt.
+// Filteret tar med både åpne og avsluttede saker.
+export async function findAllTickets(priority) {
+  if (priority) {
+    const [rows] = await pool.execute(
+      `SELECT ${ticketColumns} FROM tickets WHERE priority = ? ORDER BY created_at DESC`,
+      [priority]
+    );
+    return rows;
+  }
+
   const [rows] = await pool.execute(
     `SELECT ${ticketColumns} FROM tickets ORDER BY created_at DESC`
   );
@@ -26,9 +35,9 @@ export async function findTicketById(id) {
 // Lagrer en ny sak i databasen. Spørsmålstegnene erstattes trygt med verdiene.
 export async function createTicket(data) {
   const [result] = await pool.execute(
-    `INSERT INTO tickets (subject, description, customer_name, customer_email)
-     VALUES (?, ?, ?, ?)`,
-    [data.subject, data.description, data.customer_name, data.customer_email]
+    `INSERT INTO tickets (subject, description, customer_name, customer_email, priority)
+     VALUES (?, ?, ?, ?, ?)`,
+    [data.subject, data.description, data.customer_name, data.customer_email, data.priority]
   );
   return result;
 }
@@ -37,9 +46,9 @@ export async function createTicket(data) {
 export async function updateTicket(id, data) {
   const [result] = await pool.execute(
     `UPDATE tickets
-     SET subject = ?, description = ?, customer_name = ?, customer_email = ?, status = ?
+     SET subject = ?, description = ?, customer_name = ?, customer_email = ?, priority = ?, status = ?
      WHERE id = ?`,
-    [data.subject, data.description, data.customer_name, data.customer_email, data.status, id]
+    [data.subject, data.description, data.customer_name, data.customer_email, data.priority, data.status, id]
   );
   return result;
 }

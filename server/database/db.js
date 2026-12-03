@@ -8,5 +8,8 @@ export const pool = mysql.createPool({ // lager en pool av tilkoblinger
   database: env.dbName, // bruker miljøvariablene som er satt i .env filen
   user: env.dbUser, // bruker miljøvariablene som er satt i .env filen
   password: env.dbPassword, // bruker miljøvariablene som er satt i .env filen
+  // MySQL 8 bruker caching_sha2_password. mysql2 må hente serverens
+  // offentlige nøkkel for å kryptere passordet. Tilkoblingen går bare til 127.0.0.1.
+  allowPublicKeyRetrieval: true,
   connectionLimit: 10,
 }); // lager en pool av tilkoblinger

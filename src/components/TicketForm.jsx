@@ -6,6 +6,13 @@ const statuses = [
   { value: 'Closed', label: 'Avsluttet' },
 ];
 
+// Samme verdier som i databasen. Etikettene er det administratoren ser.
+const priorities = [
+  { value: 'Low', label: 'Lav' },
+  { value: 'Medium', label: 'Medium' },
+  { value: 'High', label: 'Høy' },
+];
+
 // Kontrollerer enkelt at e-postadressen har @ og ingen mellomrom.
 function isValidEmail(email) {
   const at = email.indexOf('@');
@@ -18,6 +25,7 @@ function validate(data, isEdit) {
   if (!data.description) return 'Beskrivelse er obligatorisk';
   if (!data.customer_name) return 'Kundenavn er obligatorisk';
   if (!isValidEmail(data.customer_email)) return 'Ugyldig e-postadresse';
+  if (isEdit && !priorities.some((priority) => priority.value === data.priority)) return 'Ugyldig prioritet';
   if (isEdit && !statuses.some((status) => status.value === data.status)) return 'Ugyldig status';
   return '';
 }
@@ -41,8 +49,10 @@ export function TicketForm({ ticket, onSubmit, onCancel }) {
       customer_email: String(formData.get('customer_email') || '').trim(),
     };
 
-    // Statusfeltet finnes bare når en eksisterende sak redigeres.
+    // Prioritet og status finnes bare når en eksisterende sak redigeres.
+    // Nye saker får Medium fra backend, så brukersiden trenger ikke feltet.
     if (isEdit) {
+      data.priority = String(formData.get('priority') || '');
       data.status = String(formData.get('status') || '');
     }
 
@@ -80,6 +90,19 @@ export function TicketForm({ ticket, onSubmit, onCancel }) {
           defaultValue={ticket?.customer_email || ''}
         />
       </label>
+
+      {isEdit && (
+        <label>
+          <span>Prioritet</span>
+          <select name="priority" defaultValue={ticket.priority || 'Medium'}>
+            {priorities.map((priority) => (
+              <option key={priority.value} value={priority.value}>
+                {priority.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       {isEdit && (
         <label>

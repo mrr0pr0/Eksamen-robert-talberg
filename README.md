@@ -117,7 +117,7 @@ Nginx sender klientens IP i `X-Real-IP` til backend. Backend stoler bare på hea
 | Metode | Sti | Rolle | Svar |
 | --- | --- | --- | --- |
 | GET | `/api/me` | begge | Klientens rolle |
-| GET | `/api/tickets` | admin | Liste med saker |
+| GET | `/api/tickets` | admin | Liste med saker. Valgfri `?priority=Low`, `Medium` eller `High`. Ugyldig verdi gir 400 |
 | GET | `/api/tickets/:id` | admin | Én sak, eller 404 |
 | POST | `/api/tickets` | begge | Ny sak, status 201 |
 | PUT | `/api/tickets/:id` | admin | Oppdatert sak |

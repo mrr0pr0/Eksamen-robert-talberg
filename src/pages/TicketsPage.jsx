@@ -11,10 +11,13 @@ export function TicketsPage() {
   // Lagrer valgt sak og meldinger som vises på siden.
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [message, setMessage] = useState(null);
+  // all viser hele listen. high ber API-et om bare High.
+  const [filter, setFilter] = useState('all');
 
   // Henter sakene fra backend og legger dem i sidens tilstand.
-  async function loadTickets() {
-    setTickets(await getTickets());
+  async function loadTickets(activeFilter = filter) {
+    const priority = activeFilter === 'high' ? 'High' : undefined;
+    setTickets(await getTickets(priority));
   }
 
   // Henter sakslisten første gang adminsiden åpnes.
@@ -53,6 +56,14 @@ export function TicketsPage() {
     );
   }
 
+  // Bytter filter og henter listen på nytt med samme valg.
+  function changeFilter(nextFilter) {
+    setFilter(nextFilter);
+    loadTickets(nextFilter).catch((error) => {
+      setMessage({ text: error.message || 'Noe gikk galt. Prøv igjen.', type: 'error' });
+    });
+  }
+
   // Bytter til skjemaet og velger hvilken sak som skal redigeres.
   function showForm(ticket = null) {
     setSelectedTicket(ticket);
@@ -68,9 +79,25 @@ export function TicketsPage() {
           <div className="tools">
             <a className="secondary-link" href="/">Tilbake</a>
             {viewMode === 'list' && (
-              <button className="primary" type="button" onClick={() => showForm()}>
-                Ny sak
-              </button>
+              <>
+                <button
+                  className={filter === 'all' ? 'filter-active' : ''}
+                  type="button"
+                  onClick={() => changeFilter('all')}
+                >
+                  Alle saker
+                </button>
+                <button
+                  className={filter === 'high' ? 'filter-active' : ''}
+                  type="button"
+                  onClick={() => changeFilter('high')}
+                >
+                  Høy prioritet
+                </button>
+                <button className="primary" type="button" onClick={() => showForm()}>
+                  Ny sak
+                </button>
+              </>
             )}
           </div>
         </header>

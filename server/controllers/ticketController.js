@@ -1,6 +1,7 @@
 import * as ticketRepository from '../repositories/ticketRepository.js';
 
 const statuses = ['Open', 'Closed']; // statuser for saker
+const priorities = ['Low', 'Medium', 'High']; // prioriteter som kan lagres i databasen
 
 function readId(req) { // får saksnummeret fra requesten
   const id = Number(req.params.id);
@@ -22,6 +23,8 @@ function readTicket(body) { // får saken fra requesten
     description: cleanText(body.description), // får beskrivelsen fra requesten
     customer_name: cleanText(body.customer_name),
     customer_email: cleanText(body.customer_email), // får e-postadressen fra requesten
+    // Nye saker uten valgt prioritet får Medium, samme standard som i databasen.
+    priority: cleanText(body.priority) || 'Medium',
     status: cleanText(body.status) || 'Open',
   }; // returnerer saken hvis den er gyldig, ellers returnerer null
 }
@@ -31,6 +34,7 @@ function validateTicket(data) { // sjekker om saken er gyldig
   if (!data.description) return 'Beskrivelse er obligatorisk'; // returnerer en feilmelding hvis beskrivelsen ikke er satt
   if (!data.customer_name) return 'Kundenavn er obligatorisk'; // returnerer en feilmelding hvis kundenavnet ikke er satt
   if (!isValidEmail(data.customer_email)) return 'Ugyldig e-postadresse'; // returnerer en feilmelding hvis e-postadressen ikke er gyldig
+  if (!priorities.includes(data.priority)) return 'Ugyldig prioritet';
   if (!statuses.includes(data.status)) return 'Ugyldig status'; // returnerer en feilmelding hvis statusen ikke er gyldig
   return '';
 }
@@ -48,7 +52,14 @@ async function requireTicket(id, res) { // sjekker om saken finnes
 
 export async function getAllTickets(req, res, next) { // får alle saker
   try {
-    res.json(await ticketRepository.findAllTickets());
+    // Tom parameter betyr alle saker. Ugyldig verdi stoppes før SQL-spørringen.
+    const priority = cleanText(req.query.priority);
+    if (priority && !priorities.includes(priority)) {
+      res.status(400).json({ error: 'Ugyldig prioritet' });
+      return;
+    }
+
+    res.json(await ticketRepository.findAllTickets(priority || undefined));
   } catch (error) {
     next(error);
   }

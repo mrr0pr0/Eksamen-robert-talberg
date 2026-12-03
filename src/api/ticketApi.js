@@ -16,8 +16,10 @@ export function getRole() {
   return request('/api/me'); // returnerer rollen til klienten
 }
 
-export function getTickets() {
-  return request('/api/tickets'); // returnerer alle saker
+// priority er valgfri. Med High blir kallet /api/tickets?priority=High.
+export function getTickets(priority) {
+  const query = priority ? `?priority=${priority}` : '';
+  return request(`/api/tickets${query}`);
 }
 
 export function createTicket(ticketData) {

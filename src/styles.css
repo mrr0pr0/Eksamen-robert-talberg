@@ -119,6 +119,15 @@ th { font-size: 0.85rem; color: #526159; }
 
 .pill-open { background: #e5f6ec; color: #146c43; }
 .pill-closed { background: #eef1f3; color: #667085; }
+.pill-low { background: #eef1f3; color: #667085; }
+.pill-medium { background: #fff6d8; color: #8a5a00; }
+.pill-high { background: #fdeceb; color: #b42318; }
+
+.filter-active {
+  border-color: #146c43;
+  background: #146c43;
+  color: #fff;
+}
 
 .card {
   max-width: 640px;

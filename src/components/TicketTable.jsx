@@ -1,4 +1,5 @@
 import { formatDate } from '../utils/formatDate.js';
+import { priorityText } from '../utils/priorityText.js';
 import { statusText } from '../utils/statusText.js';
 
 export function TicketTable({ tickets, onEdit, onClose }) {
@@ -17,6 +18,7 @@ export function TicketTable({ tickets, onEdit, onClose }) {
             <th>Emne</th>
             <th>Kunde</th>
             <th>E-post</th>
+            <th>Prioritet</th>
             <th>Status</th>
             <th>Opprettet</th>
             <th>Handlinger</th>
@@ -29,6 +31,12 @@ export function TicketTable({ tickets, onEdit, onClose }) {
               <td>{ticket.subject}</td>
               <td>{ticket.customer_name}</td>
               <td>{ticket.customer_email}</td>
+              <td>
+                {/* Databasen lagrer Low/Medium/High. Teksten vises på norsk. */}
+                <span className={`pill pill-${ticket.priority.toLowerCase()}`}>
+                  {priorityText(ticket.priority)}
+                </span>
+              </td>
               <td>
                 {/* Viser statusen på norsk og bruker statusen til å velge stil. */}
                 <span className={`pill pill-${ticket.status.toLowerCase()}`}>
