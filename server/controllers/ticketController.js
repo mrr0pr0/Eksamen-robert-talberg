@@ -1,7 +1,7 @@
 import * as ticketRepository from '../repositories/ticketRepository.js';
 
 const statuses = ['Open', 'Closed']; // statuser for saker
-const priorities = ['Low', 'Medium', 'High']; // prioriteter som kan lagres i databasen
+const priorities = ['Low', 'Medium', 'High', 'TOP']; // prioriteter som kan lagres i databasen
 
 function readId(req) { // får saksnummeret fra requesten
   const id = Number(req.params.id);
